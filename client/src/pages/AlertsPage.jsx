@@ -1,22 +1,24 @@
 import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
+import { useTranslation } from '../i18n'
 import { alerts, products } from '../data/mockProducts'
 
 export default function AlertsPage() {
+  const { t } = useTranslation()
   const lowStockProducts = products.filter((p) => p.status !== 'optimal')
 
   return (
     <main className="ml-[260px] pt-16 min-h-screen bg-background p-margin">
       <div className="mb-6">
-        <h2 className="font-headline-md text-headline-md text-on-surface">Alerts &amp; Notifications</h2>
-        <p className="font-body-md text-body-md text-on-surface-variant mt-1">Monitor low stock, reorder warnings, and system events.</p>
+        <h2 className="font-headline-md text-headline-md text-on-surface">{t('alerts.title')}</h2>
+        <p className="font-body-md text-body-md text-on-surface-variant mt-1">{t('alerts.subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
           <div className="p-gutter border-b border-outline-variant flex justify-between items-center">
-            <h3 className="font-headline-sm text-headline-sm">Active Alerts</h3>
-            <span className="bg-error text-on-error text-label-sm px-2 py-0.5 rounded-full">{alerts.length} New</span>
+            <h3 className="font-headline-sm text-headline-sm">{t('alerts.activeAlerts')}</h3>
+            <span className="bg-error text-on-error text-label-sm px-2 py-0.5 rounded-full">{t('alerts.newCount', { count: alerts.length })}</span>
           </div>
           <div className="divide-y divide-outline-variant">
             {alerts.map((alert) => (
@@ -35,11 +37,11 @@ export default function AlertsPage() {
                     <p className="text-body-sm text-on-surface-variant mt-1">{alert.message}</p>
                     <div className="mt-3 flex gap-3">
                       <button type="button" className="text-label-sm font-bold text-primary underline decoration-2 underline-offset-4">
-                        {alert.type === 'critical' ? 'Reorder Now' : 'View Schedule'}
+                        {alert.type === 'critical' ? t('alerts.reorderNow') : t('alerts.viewSchedule')}
                       </button>
                       {alert.type === 'critical' && (
                         <button type="button" className="text-label-sm text-on-surface-variant">
-                          Dismiss
+                          {t('alerts.dismiss')}
                         </button>
                       )}
                     </div>
@@ -52,7 +54,7 @@ export default function AlertsPage() {
 
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
           <div className="p-gutter border-b border-outline-variant">
-            <h3 className="font-headline-sm text-headline-sm">Low Stock Products</h3>
+            <h3 className="font-headline-sm text-headline-sm">{t('alerts.lowStockProducts')}</h3>
           </div>
           <div className="divide-y divide-outline-variant">
             {lowStockProducts.map((product) => (
@@ -67,7 +69,9 @@ export default function AlertsPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-body-md font-semibold text-error tabular-nums">{product.currentStock}</p>
-                  <p className="font-label-sm text-label-sm text-on-surface-variant">Limit: {product.stockLimit}</p>
+                  <p className="font-label-sm text-label-sm text-on-surface-variant">
+                    {t('alerts.limit')}: {product.stockLimit}
+                  </p>
                 </div>
               </Link>
             ))}

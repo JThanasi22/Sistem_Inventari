@@ -1,16 +1,17 @@
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from '../../i18n'
 import Icon from '../ui/Icon'
 
 const navItems = [
-  { to: '/', icon: 'dashboard', label: 'Dashboard', end: true },
-  { to: '/inventory', icon: 'inventory_2', label: 'Inventory' },
-  { to: '/import-export', icon: 'swap_vertical_circle', label: 'Import/Export' },
-  { to: '/alerts', icon: 'warning', label: 'Alerts' },
+  { to: '/', icon: 'dashboard', labelKey: 'nav.dashboard', end: true },
+  { to: '/inventory', icon: 'inventory_2', labelKey: 'nav.inventory' },
+  { to: '/import-export', icon: 'swap_vertical_circle', labelKey: 'nav.importExport' },
+  { to: '/alerts', icon: 'warning', labelKey: 'nav.alerts' },
 ]
 
 const footerItems = [
-  { to: '/settings', icon: 'settings', label: 'Settings' },
-  { to: '/support', icon: 'help', label: 'Support' },
+  { to: '/settings', icon: 'settings', labelKey: 'nav.settings' },
+  { to: '/support', icon: 'help', labelKey: 'nav.support' },
 ]
 
 function navClass({ isActive }) {
@@ -28,18 +29,20 @@ function footerNavClass({ isActive }) {
 }
 
 export default function Sidebar() {
+  const { t, language, setLanguage } = useTranslation()
+
   return (
     <aside className="w-[260px] h-screen fixed left-0 top-0 bg-primary border-r border-outline-variant flex flex-col justify-between py-6 z-50">
       <div>
         <div className="px-6 mb-8">
-          <h1 className="font-headline-lg text-headline-lg font-bold text-on-primary">MetalFlow Pro</h1>
-          <p className="font-label-sm text-label-sm text-on-primary/60">Industrial Inventory</p>
+          <h1 className="font-headline-lg text-headline-lg font-bold text-on-primary">{t('sidebar.brandTitle')}</h1>
+          <p className="font-label-sm text-label-sm text-on-primary/60">IJ Technologies</p>
         </div>
         <nav className="space-y-1">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
               <Icon name={item.icon} className="mr-3" />
-              {item.label}
+              {t(item.labelKey)}
             </NavLink>
           ))}
         </nav>
@@ -49,15 +52,34 @@ export default function Sidebar() {
             className="w-full bg-on-primary text-primary font-label-md text-label-md py-2 px-4 rounded-lg hover:bg-surface-container-low transition-all flex items-center justify-center gap-2"
           >
             <Icon name="upload_file" />
-            Quick Export
+            {t('sidebar.quickExport')}
           </button>
         </div>
       </div>
       <div className="space-y-1">
+        <div className="px-6 mb-3">
+          <p className="font-label-sm text-label-sm text-on-primary/60 mb-2">{t('language.switchLabel')}</p>
+          <div className="flex gap-1 p-1 bg-primary-fixed-variant/20 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setLanguage('sq')}
+              className={`flex-1 py-1.5 rounded font-label-md text-label-md transition-all ${language === 'sq' ? 'bg-on-primary text-primary' : 'text-on-primary/70 hover:text-on-primary'}`}
+            >
+              {t('language.sq')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`flex-1 py-1.5 rounded font-label-md text-label-md transition-all ${language === 'en' ? 'bg-on-primary text-primary' : 'text-on-primary/70 hover:text-on-primary'}`}
+            >
+              {t('language.en')}
+            </button>
+          </div>
+        </div>
         {footerItems.map((item) => (
           <NavLink key={item.to} to={item.to} className={footerNavClass}>
             <Icon name={item.icon} className="mr-3" />
-            {item.label}
+            {t(item.labelKey)}
           </NavLink>
         ))}
         <div className="px-6 mt-4 flex items-center gap-3">
@@ -65,8 +87,8 @@ export default function Sidebar() {
             <Icon name="person" className="text-on-secondary-container text-[20px]" />
           </div>
           <div>
-            <p className="font-label-md text-label-md text-on-primary">Admin</p>
-            <p className="font-label-sm text-label-sm text-on-primary/60">Manager</p>
+            <p className="font-label-md text-label-md text-on-primary">{t('sidebar.admin')}</p>
+            <p className="font-label-sm text-label-sm text-on-primary/60">{t('sidebar.manager')}</p>
           </div>
         </div>
       </div>
