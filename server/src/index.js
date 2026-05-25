@@ -5,6 +5,8 @@ import { connectDB } from './config/db.js';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
+import articleRoutes from './routes/articles.js';
+import workOrderRoutes from './routes/workOrders.js';
 
 dotenv.config();
 
@@ -38,6 +40,8 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/articles', articleRoutes);
+app.use('/api/work-orders', workOrderRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Sistem Inventari API' });

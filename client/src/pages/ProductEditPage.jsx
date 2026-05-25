@@ -45,28 +45,7 @@ export default function ProductEditPage() {
   const displayName = product.id === 'new' ? t('productEdit.newProduct') : product.name
 
   return (
-    <>
-      <header className="app-header">
-        <div className="relative w-full max-w-md min-w-0">
-          <Icon
-            name="search"
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-medium"
-          />
-          <input
-            type="text"
-            placeholder={t('productEdit.searchPlaceholder')}
-            className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline rounded-lg text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="h-8 w-[1px] bg-outline-variant mx-2" />
-          <button type="button" className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all">
-            <Icon name="account_circle" />
-          </button>
-        </div>
-      </header>
-
-      <main className="p-margin min-h-screen">
+    <main className="p-margin min-h-screen">
         <div className="max-w-[1000px] mx-auto">
           <div className="mb-8">
             <div className="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
@@ -257,7 +236,6 @@ export default function ProductEditPage() {
             </div>
           </div>
         </div>
-      </main>
-    </>
+    </main>
   )
 }

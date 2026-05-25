@@ -1,6 +1,5 @@
 export const inventoryStats = {
   totalItems: 1482,
-  totalItemsDelta: '+12 this week',
   lowStockAlerts: 14,
   inventoryValue: '$2.4M',
   inTransit: 82,

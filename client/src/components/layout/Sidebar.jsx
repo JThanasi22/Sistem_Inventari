@@ -6,6 +6,7 @@ import Icon from '../ui/Icon'
 const navItems = [
   { to: '/', icon: 'dashboard', labelKey: 'nav.dashboard', end: true },
   { to: '/inventory', icon: 'inventory_2', labelKey: 'nav.inventory' },
+  { to: '/production', icon: 'precision_manufacturing', labelKey: 'nav.production' },
   { to: '/import-export', icon: 'swap_vertical_circle', labelKey: 'nav.importExport' },
   { to: '/alerts', icon: 'warning', labelKey: 'nav.alerts' },
 ]

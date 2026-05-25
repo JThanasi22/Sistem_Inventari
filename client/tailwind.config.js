@@ -51,6 +51,8 @@ export default {
         'on-tertiary': '#ffffff',
         'on-primary-fixed-variant': '#2d476f',
         background: '#f9f9ff',
+        'login-accent': '#1e74fd',
+        'login-accent-hover': '#1560d8',
       },
       borderRadius: {
         DEFAULT: '0.125rem',

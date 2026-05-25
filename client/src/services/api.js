@@ -29,6 +29,8 @@ async function request(path, options = {}) {
     const error = new Error(data.error || 'request_failed')
     error.code = data.error || 'request_failed'
     error.status = response.status
+    error.shortages = data.shortages
+    error.details = data.details
     throw error
   }
 
@@ -46,4 +48,26 @@ export const usersApi = {
   list: () => request('/users'),
   create: (payload) => request('/users', { method: 'POST', body: JSON.stringify(payload) }),
   update: (id, payload) => request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+}
+
+function buildQuery(params) {
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value != null && value !== '') qs.set(key, value)
+  })
+  const query = qs.toString()
+  return query ? `?${query}` : ''
+}
+
+export const articlesApi = {
+  list: (params = {}) => request(`/articles${buildQuery(params)}`),
+}
+
+export const workOrdersApi = {
+  list: (params = {}) => request(`/work-orders${buildQuery(params)}`),
+  get: (id) => request(`/work-orders/${id}`),
+  create: (payload) => request('/work-orders', { method: 'POST', body: JSON.stringify(payload) }),
+  start: (id) => request(`/work-orders/${id}/start`, { method: 'PUT' }),
+  complete: (id, payload) =>
+    request(`/work-orders/${id}/complete`, { method: 'POST', body: JSON.stringify(payload) }),
 }
