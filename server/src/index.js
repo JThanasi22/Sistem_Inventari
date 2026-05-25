@@ -1,12 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import articleRoutes from './routes/articles.js';
 import workOrderRoutes from './routes/workOrders.js';
+import systemRoutes from './routes/system.js';
+import { initShutdown, triggerShutdown } from './shutdown.js';
 
 dotenv.config();
 
@@ -42,17 +45,29 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/system', systemRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Sistem Inventari API' });
 });
 
+function gracefulExit(server) {
+  server.close(() => {
+    mongoose.connection.close(false).finally(() => process.exit(0));
+  });
+}
+
 async function start() {
   try {
     await connectDB();
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
+
+    initShutdown(() => gracefulExit(server));
+
+    process.on('SIGINT', triggerShutdown);
+    process.on('SIGTERM', triggerShutdown);
   } catch (err) {
     console.error('Failed to start server:', err.message);
     process.exit(1);

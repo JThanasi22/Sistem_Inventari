@@ -193,11 +193,38 @@
     "formatXlsx": "Excel (.xlsx)",
     "formatCsv": "CSV i sheshtë",
     "generateExport": "Gjenero eksportin",
+    "openInExcel": "Hape në Excel",
+    "exportSuccess": "Skedari i eksportit u shkarkua me sukses.",
+    "noDataToExport": "Nuk ka të dhëna për opsionet e zgjedhura të eksportit.",
+    "exportColumns": {
+      "sku": "SKU",
+      "name": "Emri i produktit",
+      "category": "Kategoria",
+      "dimensions": "Dimensionet",
+      "currentStock": "Stoku aktual",
+      "stockLimit": "Kufiri i stokut",
+      "orderId": "ID e porosisë",
+      "productSku": "SKU e produktit",
+      "quantity": "Sasia",
+      "status": "Statusi",
+      "expectedDate": "Data e pritshme",
+      "supplierName": "Emri i furnitorit",
+      "contactEmail": "Email i kontaktit",
+      "leadTimeDays": "Koha e dorëzimit (ditë)"
+    },
     "activityHistory": "Historiku i aktivitetit",
     "historyTypeImport": "import",
     "historyTypeExport": "eksport",
     "historyStatusSuccess": "sukses",
-    "historyStatusFailed": "dështoi"
+    "historyStatusFailed": "dështoi",
+    "fileUploaded": "Skedari u ngarkua: {{name}}",
+    "rowsDetected": "{{count}} rreshta të dhënash u zbuluan",
+    "noFileSelected": "Asnjë skedar i zgjedhur. Ngarkoni një fletëllogaritëse për të hartëzuar kolonat.",
+    "invalidFile": "Skedar i pavlefshëm ose i pambështetur. Përdorni .xlsx ose .csv.",
+    "fileTooLarge": "Skedari tejkalon kufirin 250MB.",
+    "importReady": "Importi gati: {{count}} rreshta të hartëzuara dhe përgatitur (parapamja në konsol).",
+    "parsing": "Duke analizuar skedarin...",
+    "mappingSaved": "Hartëzimi i fushave u ruajt."
   },
   "settings": {
     "title": "Cilësimet",
@@ -328,5 +355,21 @@
       "division_by_zero": "Nuk mund të llogaritet kostoja për njësi me dalje zero.",
       "request_failed": "Diçka shkoi keq. Ju lutemi provoni përsëri."
     }
+  },
+  "excelEditor": {
+    "title": "Redaktuesi i fletëve",
+    "defaultTitle": "Redakto fletën",
+    "close": "Mbyll",
+    "download": "Shkarko .xlsx",
+    "downloadSuccess": "Skedari u shkarkua me sukses",
+    "downloadError": "Shkarkimi dështoi. Ju lutemi provoni përsëri.",
+    "loading": "Duke ngarkuar redaktuesin…",
+    "openEditor": "Hap redaktuesin",
+    "testPageTitle": "Redaktuesi Excel (parapamje)",
+    "testPageDescription": "Parapamje e redaktuesit FortuneSheet dhe eksportit.",
+    "autoFitColumn": "Përshtat kolonat e zgjedhura (kliko dy herë kufirin e kolonës)",
+    "autoFitAllColumns": "Përshtat të gjitha kolonat",
+    "autoFitColumnShort": "Përshtat kolonat",
+    "autoFitAllColumnsShort": "Përshtat të gjitha"
   }
 }

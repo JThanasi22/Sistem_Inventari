@@ -3,13 +3,16 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
+import { ExcelEditorProvider } from './context/ExcelEditorContext'
 import { LanguageProvider } from './i18n'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LanguageProvider>
       <AuthProvider>
-        <App />
+        <ExcelEditorProvider>
+          <App />
+        </ExcelEditorProvider>
       </AuthProvider>
     </LanguageProvider>
   </StrictMode>,

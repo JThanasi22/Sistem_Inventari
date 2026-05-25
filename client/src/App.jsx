@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage'
 import InventoryPage from './pages/InventoryPage'
 import ProductEditPage from './pages/ProductEditPage'
 import DataSyncPage from './pages/DataSyncPage'
+import ExcelEditorTestPage from './pages/ExcelEditorTestPage'
 import AlertsPage from './pages/AlertsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import SettingsPage from './pages/SettingsPage'
@@ -50,6 +51,7 @@ function AppRoutes() {
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="inventory/:id/edit" element={<ProductEditPage />} />
         <Route path="import-export" element={<DataSyncPage />} />
+        <Route path="import-export/excel-preview" element={<ExcelEditorTestPage />} />
         <Route path="production" element={<ProductionPage />} />
         <Route path="production/new" element={<WorkOrderCreatePage />} />
         <Route path="production/:id" element={<WorkOrderDetailPage />} />

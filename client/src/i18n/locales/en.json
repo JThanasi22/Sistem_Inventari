@@ -193,11 +193,38 @@
     "formatXlsx": "Excel (.xlsx)",
     "formatCsv": "Flat CSV",
     "generateExport": "Generate Export",
+    "openInExcel": "Open in Excel",
+    "exportSuccess": "Export file downloaded successfully.",
+    "noDataToExport": "No data available for the selected export options.",
+    "exportColumns": {
+      "sku": "SKU",
+      "name": "Product Name",
+      "category": "Category",
+      "dimensions": "Dimensions",
+      "currentStock": "Current Stock",
+      "stockLimit": "Stock Limit",
+      "orderId": "Order ID",
+      "productSku": "Product SKU",
+      "quantity": "Quantity",
+      "status": "Status",
+      "expectedDate": "Expected Date",
+      "supplierName": "Supplier Name",
+      "contactEmail": "Contact Email",
+      "leadTimeDays": "Lead Time (Days)"
+    },
     "activityHistory": "Activity History",
     "historyTypeImport": "import",
     "historyTypeExport": "export",
     "historyStatusSuccess": "success",
-    "historyStatusFailed": "failed"
+    "historyStatusFailed": "failed",
+    "fileUploaded": "File uploaded: {{name}}",
+    "rowsDetected": "{{count}} data rows detected",
+    "noFileSelected": "No file selected. Upload a spreadsheet to map columns.",
+    "invalidFile": "Invalid or unsupported file. Use .xlsx or .csv.",
+    "fileTooLarge": "File exceeds the 250MB limit.",
+    "importReady": "Import ready: {{count}} rows mapped and prepared (preview logged to console).",
+    "parsing": "Parsing file...",
+    "mappingSaved": "Field mapping saved."
   },
   "settings": {
     "title": "Settings",
@@ -328,5 +355,21 @@
       "division_by_zero": "Cannot compute unit cost with zero output.",
       "request_failed": "Something went wrong. Please try again."
     }
+  },
+  "excelEditor": {
+    "title": "Spreadsheet Editor",
+    "defaultTitle": "Edit spreadsheet",
+    "close": "Close",
+    "download": "Download .xlsx",
+    "downloadSuccess": "File downloaded successfully",
+    "downloadError": "Download failed. Please try again.",
+    "loading": "Loading editor…",
+    "openEditor": "Open editor",
+    "testPageTitle": "Excel Editor (preview)",
+    "testPageDescription": "Preview the built-in FortuneSheet editor and export.",
+    "autoFitColumn": "Auto-fit selected columns (double-click column border)",
+    "autoFitAllColumns": "Auto-fit all columns",
+    "autoFitColumnShort": "Fit columns",
+    "autoFitAllColumnsShort": "Fit all"
   }
 }

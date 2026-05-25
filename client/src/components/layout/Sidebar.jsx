@@ -1,7 +1,12 @@
+import { useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useTranslation } from '../../i18n'
 import Icon from '../ui/Icon'
+import SystemShutdownModal from './SystemShutdownModal'
+
+const PROFILE_CLICKS_REQUIRED = 4
+const PROFILE_CLICK_WINDOW_MS = 2000
 
 const navItems = [
   { to: '/', icon: 'dashboard', labelKey: 'nav.dashboard', end: true },
@@ -34,6 +39,9 @@ export default function Sidebar() {
   const { t, language, setLanguage } = useTranslation()
   const { user, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
+  const [shutdownModalOpen, setShutdownModalOpen] = useState(false)
+  const profileClickCountRef = useRef(0)
+  const profileClickTimerRef = useRef(null)
 
   const roleLabel = isAdmin ? t('settings.roleAdmin') : t('settings.roleManager')
   const displayName = user ? `${user.name} ${user.surname}` : ''
@@ -41,6 +49,25 @@ export default function Sidebar() {
   const handleLogout = () => {
     logout()
     navigate('/login')
+  }
+
+  const handleProfileClick = (e) => {
+    if (!isAdmin) {
+      return
+    }
+
+    profileClickCountRef.current += 1
+    clearTimeout(profileClickTimerRef.current)
+    profileClickTimerRef.current = setTimeout(() => {
+      profileClickCountRef.current = 0
+    }, PROFILE_CLICK_WINDOW_MS)
+
+    if (profileClickCountRef.current >= PROFILE_CLICKS_REQUIRED) {
+      e.preventDefault()
+      profileClickCountRef.current = 0
+      clearTimeout(profileClickTimerRef.current)
+      setShutdownModalOpen(true)
+    }
   }
 
   return (
@@ -82,7 +109,12 @@ export default function Sidebar() {
         {footerItems
           .filter((item) => !item.adminOnly || isAdmin)
           .map((item) => (
-            <NavLink key={item.to} to={item.to} className={footerNavClass}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={footerNavClass}
+              onClick={item.to === '/profile' ? handleProfileClick : undefined}
+            >
               <Icon name={item.icon} className="mr-3" />
               {t(item.labelKey)}
             </NavLink>
@@ -105,6 +137,7 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
+      <SystemShutdownModal open={shutdownModalOpen} onClose={() => setShutdownModalOpen(false)} />
     </aside>
   )
 }

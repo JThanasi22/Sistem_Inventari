@@ -63,6 +63,10 @@ export const articlesApi = {
   list: (params = {}) => request(`/articles${buildQuery(params)}`),
 }
 
+export const systemApi = {
+  shutdown: () => request('/system/shutdown', { method: 'POST' }),
+}
+
 export const workOrdersApi = {
   list: (params = {}) => request(`/work-orders${buildQuery(params)}`),
   get: (id) => request(`/work-orders/${id}`),
