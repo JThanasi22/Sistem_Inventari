@@ -5,13 +5,12 @@
     "importExport": "Import/Eksport",
     "alerts": "Alarmet",
     "settings": "Cilësimet",
+    "profile": "Profili",
     "support": "Mbështetja"
   },
   "sidebar": {
     "brandTitle": "Inventari Industrial",
-    "quickExport": "Eksport i shpejtë",
-    "admin": "Administrator",
-    "manager": "Menaxher"
+    "quickExport": "Eksport i shpejtë"
   },
   "language": {
     "sq": "SQ",
@@ -195,5 +194,61 @@
     "historyTypeExport": "eksport",
     "historyStatusSuccess": "sukses",
     "historyStatusFailed": "dështoi"
+  },
+  "settings": {
+    "title": "Cilësimet",
+    "subtitle": "Menaxhoni përdoruesit dhe konfigurimin e sistemit.",
+    "usersTitle": "Përdoruesit e sistemit",
+    "usersCount": "{{count}} përdorues",
+    "colId": "ID",
+    "colName": "Emri",
+    "colSurname": "Mbiemri",
+    "colEmail": "Email",
+    "colRole": "Roli",
+    "colStatus": "Statusi",
+    "colLastLogin": "Hyrja e fundit",
+    "colActions": "Veprimet",
+    "roleAdmin": "Administrator",
+    "roleManager": "Menaxher",
+    "statusActive": "Aktiv",
+    "statusInactive": "Joaktiv",
+    "accessDeniedTitle": "Qasje e kufizuar",
+    "accessDeniedDescription": "Vetëm administratorët kanë qasje në cilësimet e sistemit. Kontaktoni administratorin tuaj për ndihmë.",
+    "addUser": "Shto përdorues",
+    "editUser": "Ndrysho",
+    "createUserTitle": "Krijo përdorues",
+    "editUserTitle": "Ndrysho përdoruesin",
+    "loadingUsers": "Duke ngarkuar përdoruesit..."
+  },
+  "auth": {
+    "loginSubtitle": "Hyni për të aksesuar sistemin e inventarit",
+    "email": "Email",
+    "password": "Fjalëkalimi",
+    "signIn": "Hyr",
+    "signingIn": "Duke u identifikuar...",
+    "checkingSession": "Duke kontrolluar sesionin...",
+    "logout": "Dil",
+    "errors": {
+      "invalid_credentials": "Email ose fjalëkalim i gabuar.",
+      "unauthorized": "Sesioni juaj ka skaduar. Ju lutemi identifikohuni përsëri.",
+      "account_inactive": "Llogaria juaj është joaktive. Kontaktoni administratorin.",
+      "forbidden": "Nuk keni leje për këtë veprim.",
+      "validation_error": "Ju lutemi plotësoni të gjitha fushat e detyrueshme.",
+      "password_too_short": "Fjalëkalimi duhet të ketë të paktën 6 karaktere.",
+      "email_exists": "Ky email është i regjistruar tashmë.",
+      "not_found": "Përdoruesi nuk u gjet.",
+      "request_failed": "Diçka shkoi keq. Ju lutemi provoni përsëri."
+    }
+  },
+  "profile": {
+    "title": "Profili im",
+    "subtitle": "Përditësoni informacionin personal dhe fjalëkalimin.",
+    "name": "Emri",
+    "surname": "Mbiemri",
+    "email": "Email",
+    "newPassword": "Fjalëkalimi i ri",
+    "passwordHint": "Lëreni bosh për të mbajtur fjalëkalimin aktual",
+    "saving": "Duke ruajtur...",
+    "saveSuccess": "Profili u përditësua me sukses."
   }
 }

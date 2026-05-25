@@ -6,8 +6,8 @@ export default function TopBar({ title, searchPlaceholder, showTitle = false }) 
   const placeholder = searchPlaceholder ?? t('topbar.searchPlaceholder')
 
   return (
-    <header className="fixed top-0 right-0 left-[260px] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-40">
-      <div className="flex items-center gap-4 flex-1">
+    <header className="app-header">
+      <div className="flex items-center gap-4 flex-1 min-w-0">
         {showTitle && title && (
           <h2 className="font-headline-md text-headline-md font-bold text-primary mr-4 shrink-0">{title}</h2>
         )}
@@ -23,26 +23,8 @@ export default function TopBar({ title, searchPlaceholder, showTitle = false }) 
           />
         </div>
       </div>
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          className="flex items-center gap-2 px-4 py-1.5 bg-surface-container-low text-primary font-label-md text-label-md rounded border border-outline hover:bg-surface-container-high transition-all"
-        >
-          <Icon name="sync" />
-          {t('topbar.syncData')}
-        </button>
-        <button
-          type="button"
-          className="flex items-center gap-2 px-4 py-1.5 bg-primary text-on-primary font-label-md text-label-md rounded hover:bg-primary-container transition-all"
-        >
-          <Icon name="description" />
-          {t('topbar.exportExcel')}
-        </button>
+      <div className="flex items-center gap-4 shrink-0">
         <div className="h-6 w-[1px] bg-outline-variant mx-2" />
-        <button type="button" className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all relative">
-          <Icon name="notifications" />
-          <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full" />
-        </button>
         <button type="button" className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all">
           <Icon name="account_circle" />
         </button>

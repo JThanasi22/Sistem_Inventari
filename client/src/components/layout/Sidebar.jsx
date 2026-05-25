@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { useTranslation } from '../../i18n'
 import Icon from '../ui/Icon'
 
@@ -10,8 +11,8 @@ const navItems = [
 ]
 
 const footerItems = [
-  { to: '/settings', icon: 'settings', labelKey: 'nav.settings' },
-  { to: '/support', icon: 'help', labelKey: 'nav.support' },
+  { to: '/profile', icon: 'person', labelKey: 'nav.profile' },
+  { to: '/settings', icon: 'settings', labelKey: 'nav.settings', adminOnly: true },
 ]
 
 function navClass({ isActive }) {
@@ -30,6 +31,16 @@ function footerNavClass({ isActive }) {
 
 export default function Sidebar() {
   const { t, language, setLanguage } = useTranslation()
+  const { user, isAdmin, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const roleLabel = isAdmin ? t('settings.roleAdmin') : t('settings.roleManager')
+  const displayName = user ? `${user.name} ${user.surname}` : ''
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
 
   return (
     <aside className="w-[260px] h-screen fixed left-0 top-0 bg-primary border-r border-outline-variant flex flex-col justify-between py-6 z-50">
@@ -46,15 +57,6 @@ export default function Sidebar() {
             </NavLink>
           ))}
         </nav>
-        <div className="px-6 mt-10">
-          <button
-            type="button"
-            className="w-full bg-on-primary text-primary font-label-md text-label-md py-2 px-4 rounded-lg hover:bg-surface-container-low transition-all flex items-center justify-center gap-2"
-          >
-            <Icon name="upload_file" />
-            {t('sidebar.quickExport')}
-          </button>
-        </div>
       </div>
       <div className="space-y-1">
         <div className="px-6 mb-3">
@@ -76,20 +78,30 @@ export default function Sidebar() {
             </button>
           </div>
         </div>
-        {footerItems.map((item) => (
-          <NavLink key={item.to} to={item.to} className={footerNavClass}>
-            <Icon name={item.icon} className="mr-3" />
-            {t(item.labelKey)}
-          </NavLink>
-        ))}
+        {footerItems
+          .filter((item) => !item.adminOnly || isAdmin)
+          .map((item) => (
+            <NavLink key={item.to} to={item.to} className={footerNavClass}>
+              <Icon name={item.icon} className="mr-3" />
+              {t(item.labelKey)}
+            </NavLink>
+          ))}
         <div className="px-6 mt-4 flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden">
             <Icon name="person" className="text-on-secondary-container text-[20px]" />
           </div>
-          <div>
-            <p className="font-label-md text-label-md text-on-primary">{t('sidebar.admin')}</p>
-            <p className="font-label-sm text-label-sm text-on-primary/60">{t('sidebar.manager')}</p>
+          <div className="flex-1 min-w-0">
+            <p className="font-label-md text-label-md text-on-primary truncate">{displayName}</p>
+            <p className="font-label-sm text-label-sm text-on-primary/60">{roleLabel}</p>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={t('auth.logout')}
+            className="p-1.5 rounded-lg text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-variant/20 transition-all shrink-0"
+          >
+            <Icon name="logout" className="text-[20px]" />
+          </button>
         </div>
       </div>
     </aside>

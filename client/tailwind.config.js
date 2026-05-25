@@ -59,6 +59,8 @@ export default {
         full: '0.75rem',
       },
       spacing: {
+        'header-height': 'var(--app-header-height)',
+        'page-top': 'var(--app-page-top)',
         'density-sm': '8px',
         'sidebar-width': '260px',
         'density-md': '12px',

@@ -8,13 +8,13 @@ export default function AlertsPage() {
   const lowStockProducts = products.filter((p) => p.status !== 'optimal')
 
   return (
-    <main className="ml-[260px] pt-16 min-h-screen bg-background p-margin">
+    <main className="min-h-screen bg-background p-margin">
       <div className="mb-6">
         <h2 className="font-headline-md text-headline-md text-on-surface">{t('alerts.title')}</h2>
         <p className="font-body-md text-body-md text-on-surface-variant mt-1">{t('alerts.subtitle')}</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter stagger-children">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
           <div className="p-gutter border-b border-outline-variant flex justify-between items-center">
             <h3 className="font-headline-sm text-headline-sm">{t('alerts.activeAlerts')}</h3>

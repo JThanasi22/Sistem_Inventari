@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom'
+import PageTransition from '../ui/PageTransition'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 
@@ -16,8 +17,13 @@ export default function AppLayout() {
   return (
     <div className="bg-background text-on-surface min-h-screen">
       <Sidebar />
-      {showTopBar && <TopBar />}
-      <Outlet />
+      <div className="app-main">
+        {showTopBar && <TopBar />}
+        <div className="app-header-spacer" aria-hidden="true" />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
+      </div>
     </div>
   )
 }

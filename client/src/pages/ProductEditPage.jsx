@@ -46,29 +46,27 @@ export default function ProductEditPage() {
 
   return (
     <>
-      <header className="fixed top-0 right-0 left-[260px] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-40">
-        <div className="flex items-center gap-4">
-          <Icon name="search" className="text-primary cursor-pointer" />
+      <header className="app-header">
+        <div className="relative w-full max-w-md min-w-0">
+          <Icon
+            name="search"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-medium"
+          />
           <input
             type="text"
             placeholder={t('productEdit.searchPlaceholder')}
-            className="bg-transparent border-none focus:ring-0 text-body-md font-body-md w-64 outline-none"
+            className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline rounded-lg text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div className="flex items-center gap-4">
-          <button type="button" className="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded hover:bg-primary-container transition-all">
-            {t('productEdit.syncData')}
-          </button>
-          <button type="button" className="border border-outline text-primary font-label-md text-label-md px-4 py-2 rounded hover:bg-surface-container-low transition-all">
-            {t('productEdit.exportExcel')}
-          </button>
           <div className="h-8 w-[1px] bg-outline-variant mx-2" />
-          <Icon name="notifications" className="text-on-surface-variant cursor-pointer hover:bg-surface-container-low p-2 rounded" />
-          <Icon name="account_circle" className="text-on-surface-variant cursor-pointer hover:bg-surface-container-low p-2 rounded" />
+          <button type="button" className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all">
+            <Icon name="account_circle" />
+          </button>
         </div>
       </header>
 
-      <main className="ml-[260px] pt-16 p-margin min-h-screen">
+      <main className="p-margin min-h-screen">
         <div className="max-w-[1000px] mx-auto">
           <div className="mb-8">
             <div className="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
@@ -98,7 +96,7 @@ export default function ProductEditPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-gutter">
+          <div className="grid grid-cols-12 gap-gutter stagger-children">
             <div className="col-span-8 space-y-gutter">
               <section className="bg-surface-container-lowest border border-outline-variant p-gutter rounded shadow-sm">
                 <div className="flex items-center gap-2 mb-6 border-b border-outline-variant pb-3">

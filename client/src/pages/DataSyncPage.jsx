@@ -33,40 +33,28 @@ export default function DataSyncPage() {
 
   return (
     <>
-      <header className="fixed top-0 right-0 left-[260px] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-40">
-        <div className="flex items-center gap-8">
-          <h2 className="font-headline-md text-headline-md font-bold text-primary">{t('dataSync.title')}</h2>
-          <div className="relative">
+      <header className="app-header">
+        <div className="flex items-center gap-6 min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1 max-w-md">
             <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
             <input
               type="text"
               placeholder={t('dataSync.searchPlaceholder')}
-              className="bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 w-[320px] font-body-md text-body-md focus:outline-none focus:border-primary transition-all"
+              className="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-4 py-2 font-body-md text-body-md focus:outline-none focus:border-primary transition-all"
             />
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <button type="button" className="flex items-center gap-2 text-primary font-label-md text-label-md hover:bg-surface-container-low px-4 py-2 transition-all">
-            <Icon name="sync" className="text-[20px]" />
-            {t('dataSync.syncData')}
-          </button>
-          <button type="button" className="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low px-4 py-2 transition-all">
-            <Icon name="description" className="text-[20px]" />
-            {t('dataSync.exportExcel')}
-          </button>
+        <div className="flex items-center gap-4 shrink-0">
           <div className="h-6 w-[1px] bg-outline-variant mx-2" />
-          <button type="button" className="p-2 hover:bg-surface-container-low rounded-full transition-all">
-            <Icon name="notifications" className="text-on-surface-variant" />
-          </button>
           <button type="button" className="p-2 hover:bg-surface-container-low rounded-full transition-all">
             <Icon name="account_circle" className="text-on-surface-variant" />
           </button>
         </div>
       </header>
 
-      <main className="ml-[260px] pt-16 p-margin min-h-screen">
-        <div className="max-w-[1200px] mx-auto space-y-6">
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <main className="p-margin min-h-screen">
+        <div className="max-w-[1200px] mx-auto space-y-6 animate-fade-in-up stagger-2">
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-children">
             <div className="md:col-span-2 bg-surface-container-lowest border border-outline-variant p-gutter rounded-lg">
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-3">
@@ -99,7 +87,7 @@ export default function DataSyncPage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-children">
             <div className="lg:col-span-7 space-y-6">
               <div className="bg-surface-container-lowest border-2 border-dashed border-outline-variant p-10 rounded-lg text-center group hover:border-primary transition-colors cursor-pointer">
                 <div className="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-fixed transition-colors">

@@ -5,13 +5,12 @@
     "importExport": "Import/Export",
     "alerts": "Alerts",
     "settings": "Settings",
+    "profile": "Profile",
     "support": "Support"
   },
   "sidebar": {
     "brandTitle": "Industrial Inventory",
-    "quickExport": "Quick Export",
-    "admin": "Admin",
-    "manager": "Manager"
+    "quickExport": "Quick Export"
   },
   "language": {
     "sq": "SQ",
@@ -195,5 +194,61 @@
     "historyTypeExport": "export",
     "historyStatusSuccess": "success",
     "historyStatusFailed": "failed"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage users and system configuration.",
+    "usersTitle": "System Users",
+    "usersCount": "{{count}} users",
+    "colId": "ID",
+    "colName": "Name",
+    "colSurname": "Surname",
+    "colEmail": "Email",
+    "colRole": "Role",
+    "colStatus": "Status",
+    "colLastLogin": "Last Login",
+    "colActions": "Actions",
+    "roleAdmin": "Administrator",
+    "roleManager": "Manager",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "accessDeniedTitle": "Access Restricted",
+    "accessDeniedDescription": "Only administrators can access system settings. Contact your administrator for assistance.",
+    "addUser": "Add User",
+    "editUser": "Edit",
+    "createUserTitle": "Create User",
+    "editUserTitle": "Edit User",
+    "loadingUsers": "Loading users..."
+  },
+  "auth": {
+    "loginSubtitle": "Sign in to access the inventory system",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "checkingSession": "Checking session...",
+    "logout": "Log out",
+    "errors": {
+      "invalid_credentials": "Invalid email or password.",
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "account_inactive": "Your account is inactive. Contact an administrator.",
+      "forbidden": "You do not have permission for this action.",
+      "validation_error": "Please fill in all required fields.",
+      "password_too_short": "Password must be at least 6 characters.",
+      "email_exists": "This email is already registered.",
+      "not_found": "User not found.",
+      "request_failed": "Something went wrong. Please try again."
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Update your personal information and password.",
+    "name": "First Name",
+    "surname": "Last Name",
+    "email": "Email",
+    "newPassword": "New Password",
+    "passwordHint": "Leave blank to keep current password",
+    "saving": "Saving...",
+    "saveSuccess": "Profile updated successfully."
   }
 }

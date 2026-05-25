@@ -7,6 +7,42 @@
   vertical-align: middle;
 }
 
+:root {
+  --app-sidebar-width: 260px;
+  --app-header-height: 6.5rem;
+  --app-page-gap: 2rem;
+  --app-page-top: calc(var(--app-header-height) + var(--app-page-gap));
+}
+
+.app-main {
+  margin-left: var(--app-sidebar-width);
+  min-height: 100vh;
+}
+
+.app-header-spacer {
+  height: var(--app-page-top);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.app-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: var(--app-sidebar-width);
+  z-index: 40;
+  box-sizing: border-box;
+  height: var(--app-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  padding-right: 16px;
+  overflow: hidden;
+  background-color: #f9f9ff;
+  border-bottom: 1px solid #c4c6cf;
+}
+
 body {
   font-family: Consolas, 'Courier New', monospace;
   background-color: #f9f9ff;
@@ -28,4 +64,110 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #74777f;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+.stagger-1 {
+  animation-delay: 50ms;
+}
+
+.stagger-2 {
+  animation-delay: 100ms;
+}
+
+.stagger-3 {
+  animation-delay: 150ms;
+}
+
+.stagger-4 {
+  animation-delay: 200ms;
+}
+
+.stagger-5 {
+  animation-delay: 250ms;
+}
+
+.stagger-children > * {
+  opacity: 0;
+  animation: fade-in-up 0.4s ease-out forwards;
+}
+
+.stagger-children > *:nth-child(1) {
+  animation-delay: 50ms;
+}
+
+.stagger-children > *:nth-child(2) {
+  animation-delay: 100ms;
+}
+
+.stagger-children > *:nth-child(3) {
+  animation-delay: 150ms;
+}
+
+.stagger-children > *:nth-child(4) {
+  animation-delay: 200ms;
+}
+
+.stagger-children > *:nth-child(5) {
+  animation-delay: 250ms;
+}
+
+.stagger-children > *:nth-child(6) {
+  animation-delay: 300ms;
+}
+
+.page-transition-loading {
+  opacity: 0.4;
+  transition: opacity 0.08s ease-out;
+}
+
+@keyframes login-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.login-loader-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid #002045;
+  animation: login-pulse-ring 1.2s ease-out infinite;
+}
+
+.page-transition-enter {
+  animation: fade-in 0.3s ease-out forwards;
 }

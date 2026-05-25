@@ -21,27 +21,22 @@ export default function DashboardPage() {
   ]
 
   return (
-    <main className="ml-[260px] pt-24 px-gutter pb-margin">
-      <div className="grid grid-cols-12 gap-gutter">
+    <main className="px-gutter pb-margin">
+      <div className="grid grid-cols-12 gap-gutter stagger-children">
         <div className="col-span-12 lg:col-span-8 flex flex-col gap-gutter">
           <div className="bg-surface-container-lowest border border-outline-variant p-margin rounded-xl shadow-sm relative overflow-hidden">
             <div className="relative z-10">
               <h2 className="font-headline-lg text-headline-lg mb-2">{t('dashboard.title')}</h2>
-              <p className="text-on-surface-variant font-body-md max-w-xl">{t('dashboard.subtitle')}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter stagger-children">
             <div className="bg-surface-container-lowest border border-outline-variant p-gutter rounded-lg">
               <div className="flex items-center gap-2 text-on-surface-variant mb-2">
                 <Icon name="payments" className="text-[18px]" />
                 <span className="font-label-md text-label-md">{t('dashboard.totalStockValue')}</span>
               </div>
               <div className="font-headline-md text-headline-md text-primary">{dashboardKpis.stockValue}</div>
-              <div className="flex items-center gap-1 text-green-600 font-label-sm mt-1">
-                <Icon name="arrow_upward" className="text-[14px]" />
-                <span>{dashboardKpis.stockValueChange}</span>
-              </div>
             </div>
 
             <div className="bg-error-container/20 border border-error p-gutter rounded-lg">
@@ -52,7 +47,6 @@ export default function DashboardPage() {
               <div className="font-headline-md text-headline-md text-error">
                 {dashboardKpis.lowStockAlerts} {t('common.items')}
               </div>
-              <div className="text-on-error-container font-label-sm mt-1">{t('dashboard.immediateAction')}</div>
             </div>
 
             <div className="bg-surface-container-lowest border border-outline-variant p-gutter rounded-lg">
@@ -61,10 +55,6 @@ export default function DashboardPage() {
                 <span className="font-label-md text-label-md">{t('dashboard.monthlyThroughput')}</span>
               </div>
               <div className="font-headline-md text-headline-md text-primary">{dashboardKpis.monthlyThroughput}</div>
-              <div className="flex items-center gap-1 text-on-surface-variant font-label-sm mt-1">
-                <Icon name="sync" className="text-[14px]" />
-                <span>{dashboardKpis.importExport}</span>
-              </div>
             </div>
           </div>
 
@@ -100,22 +90,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
-          <div className="bg-surface-container-lowest border border-outline-variant p-gutter rounded-xl">
-            <h3 className="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">{t('dashboard.quickActions')}</h3>
-            <div className="grid grid-cols-2 gap-3">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.labelKey}
-                  to="/import-export"
-                  className="flex flex-col items-center justify-center gap-2 p-4 border border-outline-variant rounded-lg hover:bg-surface-container-low transition-all group"
-                >
-                  <Icon name={action.icon} className="text-primary text-[32px] group-hover:scale-110 transition-transform" />
-                  <span className="font-label-md text-label-md">{t(action.labelKey)}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col flex-1">
             <div className="p-gutter border-b border-outline-variant flex justify-between items-center">
               <h3 className="font-headline-sm text-headline-sm">{t('dashboard.recentAlerts')}</h3>

@@ -41,7 +41,7 @@ export default function InventoryPage() {
   ]
 
   return (
-    <main className="ml-[260px] pt-16 min-h-screen bg-background p-margin">
+    <main className="min-h-screen bg-background p-margin">
       <div className="mb-6 flex justify-between items-end">
         <div>
           <nav aria-label="Breadcrumb" className="flex text-on-surface-variant font-label-sm text-label-sm mb-2">
@@ -73,7 +73,7 @@ export default function InventoryPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-gutter mb-6">
+      <div className="grid grid-cols-4 gap-gutter mb-6 stagger-children">
         <div className="p-4 bg-surface border border-outline-variant rounded-lg flex flex-col justify-between h-24">
           <span className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">{t('inventory.totalItems')}</span>
           <div className="flex items-baseline gap-2">
