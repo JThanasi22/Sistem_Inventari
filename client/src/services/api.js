@@ -67,11 +67,10 @@ export const systemApi = {
   shutdown: () => request('/system/shutdown', { method: 'POST' }),
 }
 
-export const workOrdersApi = {
-  list: (params = {}) => request(`/work-orders${buildQuery(params)}`),
-  get: (id) => request(`/work-orders/${id}`),
-  create: (payload) => request('/work-orders', { method: 'POST', body: JSON.stringify(payload) }),
-  start: (id) => request(`/work-orders/${id}/start`, { method: 'PUT' }),
-  complete: (id, payload) =>
-    request(`/work-orders/${id}/complete`, { method: 'POST', body: JSON.stringify(payload) }),
+export const productsApi = {
+  list: () => request('/products'),
+  get: (id) => request(`/products/${id}`),
+  create: (payload) => request('/products', { method: 'POST', body: JSON.stringify(payload) }),
+  update: (id, payload) => request(`/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  remove: (id) => request(`/products/${id}`, { method: 'DELETE' }),
 }

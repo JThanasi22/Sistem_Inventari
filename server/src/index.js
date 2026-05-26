@@ -7,7 +7,7 @@ import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import articleRoutes from './routes/articles.js';
-import workOrderRoutes from './routes/workOrders.js';
+import productRoutes from './routes/products.js';
 import systemRoutes from './routes/system.js';
 import { initShutdown, triggerShutdown } from './shutdown.js';
 
@@ -44,7 +44,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/articles', articleRoutes);
-app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/products', productRoutes);
 app.use('/api/system', systemRoutes);
 
 app.get('/', (req, res) => {

@@ -12,7 +12,7 @@ router.get('/', authenticate, async (req, res) => {
   }
 
   const articles = await Article.find(filter)
-    .select('sku name type quantityOnHand averageUnitCost')
+    .select('sku name type unitOfMeasure quantityOnHand averageUnitCost')
     .sort({ name: 1 });
 
   res.json({ articles: articles.map(toPublicArticle) });

@@ -11,6 +11,7 @@ const ARTICLES = [
     type: 'Raw',
     quantityOnHand: 500,
     averageUnitCost: 12.5,
+    unitOfMeasure: 'SQM',
   },
   {
     sku: 'RAW-PAINT-001',
@@ -18,6 +19,7 @@ const ARTICLES = [
     type: 'Raw',
     quantityOnHand: 200,
     averageUnitCost: 8.75,
+    unitOfMeasure: 'KG',
   },
   {
     sku: 'RAW-BOLT-001',
@@ -25,6 +27,7 @@ const ARTICLES = [
     type: 'Raw',
     quantityOnHand: 1000,
     averageUnitCost: 0.45,
+    unitOfMeasure: 'PCS',
   },
   {
     sku: 'SF-PANEL-001',
@@ -32,6 +35,7 @@ const ARTICLES = [
     type: 'SemiFinished',
     quantityOnHand: 50,
     averageUnitCost: 35.0,
+    unitOfMeasure: 'PCS',
   },
   {
     sku: 'FG-CABINET-001',
@@ -39,6 +43,7 @@ const ARTICLES = [
     type: 'Finished',
     quantityOnHand: 25,
     averageUnitCost: 120.0,
+    unitOfMeasure: 'PCS',
   },
   {
     sku: 'SCRAP-METAL-001',
@@ -46,6 +51,7 @@ const ARTICLES = [
     type: 'Scrap',
     quantityOnHand: 100,
     averageUnitCost: 1.2,
+    unitOfMeasure: 'KG',
   },
 ];
 

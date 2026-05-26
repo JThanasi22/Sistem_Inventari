@@ -12,8 +12,7 @@ import PlaceholderPage from './pages/PlaceholderPage'
 import SettingsPage from './pages/SettingsPage'
 import ProfilePage from './pages/ProfilePage'
 import ProductionPage from './pages/ProductionPage'
-import WorkOrderCreatePage from './pages/WorkOrderCreatePage'
-import WorkOrderDetailPage from './pages/WorkOrderDetailPage'
+import ProductFormPage from './pages/ProductFormPage'
 import LoginPage from './pages/LoginPage'
 
 function ProtectedRoute({ children }) {
@@ -53,8 +52,8 @@ function AppRoutes() {
         <Route path="import-export" element={<DataSyncPage />} />
         <Route path="import-export/excel-preview" element={<ExcelEditorTestPage />} />
         <Route path="production" element={<ProductionPage />} />
-        <Route path="production/new" element={<WorkOrderCreatePage />} />
-        <Route path="production/:id" element={<WorkOrderDetailPage />} />
+        <Route path="production/new" element={<ProductFormPage />} />
+        <Route path="production/:id/edit" element={<ProductFormPage />} />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
