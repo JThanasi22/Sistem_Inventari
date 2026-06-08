@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ExcelEditorModal from '../components/excel/ExcelEditorModal'
 import Icon from '../components/ui/Icon'
-import { products } from '../data/mockProducts'
 import { useTranslation } from '../i18n'
+import { articlesApi } from '../services/api'
 import { exportToCsv, exportToXlsx, getExportData } from '../utils/exportData'
 import { parseImportFile, isAcceptedImportFile } from '../utils/fileParser'
 import {
@@ -17,20 +17,21 @@ const MAPPING_STORAGE_KEY = 'dataSyncFieldMapping'
 const exportSubsetOptions = [
   { key: 'subsetAllStock', labelKey: 'dataSync.subsetAllStock' },
   { key: 'subsetLowStock', labelKey: 'dataSync.subsetLowStock' },
-  { key: 'subsetPendingOrders', labelKey: 'dataSync.subsetPendingOrders' },
-  { key: 'subsetSupplier', labelKey: 'dataSync.subsetSupplier' },
 ]
 
 const defaultExportSubsets = {
   subsetAllStock: true,
   subsetLowStock: false,
-  subsetPendingOrders: false,
-  subsetSupplier: false,
 }
 
 export default function DataSyncPage() {
   const { t } = useTranslation()
+  const [articles, setArticles] = useState([])
   const fileInputRef = useRef(null)
+
+  useEffect(() => {
+    articlesApi.list().then((data) => setArticles(data.articles ?? [])).catch(() => {})
+  }, [])
   const [uploadedFileName, setUploadedFileName] = useState('')
   const [rowCount, setRowCount] = useState(0)
   const [parsedRows, setParsedRows] = useState([])
@@ -50,25 +51,17 @@ export default function DataSyncPage() {
     () => ({
       sku: t('dataSync.exportColumns.sku'),
       name: t('dataSync.exportColumns.name'),
-      category: t('dataSync.exportColumns.category'),
-      dimensions: t('dataSync.exportColumns.dimensions'),
-      currentStock: t('dataSync.exportColumns.currentStock'),
-      stockLimit: t('dataSync.exportColumns.stockLimit'),
-      orderId: t('dataSync.exportColumns.orderId'),
-      productSku: t('dataSync.exportColumns.productSku'),
-      quantity: t('dataSync.exportColumns.quantity'),
-      status: t('dataSync.exportColumns.status'),
-      expectedDate: t('dataSync.exportColumns.expectedDate'),
-      supplierName: t('dataSync.exportColumns.supplierName'),
-      contactEmail: t('dataSync.exportColumns.contactEmail'),
-      leadTimeDays: t('dataSync.exportColumns.leadTimeDays'),
+      type: t('common.type'),
+      unitOfMeasure: 'Unit',
+      quantityOnHand: t('dataSync.exportColumns.currentStock'),
+      averageUnitCost: 'Avg Cost',
     }),
     [t],
   )
 
   const buildExportPayload = useCallback(() => {
-    return getExportData(exportSubsets, products, buildColumnLabels())
-  }, [exportSubsets, buildColumnLabels])
+    return getExportData(exportSubsets, articles, buildColumnLabels())
+  }, [exportSubsets, articles, buildColumnLabels])
 
   const handleSubsetChange = (key) => (event) => {
     setExportSubsets((current) => ({ ...current, [key]: event.target.checked }))
@@ -213,7 +206,6 @@ export default function DataSyncPage() {
       return record
     })
 
-    console.log('Import preview', { file: uploadedFileName, rows: payload.length, payload })
     setImportMessage(t('dataSync.importReady', { count: payload.length }))
   }
 

@@ -5,8 +5,9 @@ import { articlesApi, productsApi } from '../services/api'
 import { useTranslation } from '../i18n'
 import { getUnitLabel } from '../utils/units'
 
-const emptyComponent = { articleId: '', quantity: '' }
-const emptyStep = { stepName: '', estimatedTimeHours: '', sequenceOrder: '' }
+const emptyComponent = { id: undefined, articleId: '', quantity: '' }
+const emptyStep = { id: undefined, stepName: '', estimatedTimeHours: '', sequenceOrder: '' }
+const ARTICLE_UNITS = ['MT', 'KG', 'LM', 'SQM', 'PCS']
 
 function getErrorMessage(code, t) {
   const key = `production.errors.${code}`
@@ -22,6 +23,9 @@ export default function ProductFormPage() {
   const [articles, setArticles] = useState([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [outputQuantity, setOutputQuantity] = useState('1')
+  const [outputUnitOfMeasure, setOutputUnitOfMeasure] = useState('PCS')
+  const [outputMinStock, setOutputMinStock] = useState('0')
   const [components, setComponents] = useState([{ ...emptyComponent }])
   const [steps, setSteps] = useState([{ ...emptyStep, sequenceOrder: '1' }])
   const [loading, setLoading] = useState(isEdit)
@@ -41,9 +45,13 @@ export default function ProductFormPage() {
         const product = productRes.product
         setTitle(product.title)
         setDescription(product.description ?? '')
+        setOutputQuantity(String(product.outputQuantity ?? 1))
+        setOutputUnitOfMeasure(product.outputUnitOfMeasure ?? 'PCS')
+        setOutputMinStock(String(product.outputMinStock ?? 0))
         setComponents(
           product.components.length > 0
             ? product.components.map((c) => ({
+                id: c.id,
                 articleId: c.articleId,
                 quantity: String(c.quantity),
               }))
@@ -52,6 +60,7 @@ export default function ProductFormPage() {
         setSteps(
           product.steps?.length > 0
             ? product.steps.map((s) => ({
+                id: s.id,
                 stepName: s.stepName,
                 estimatedTimeHours: String(s.estimatedTimeHours),
                 sequenceOrder: String(s.sequenceOrder),
@@ -91,30 +100,71 @@ export default function ProductFormPage() {
   }
 
   const removeStep = (index) => {
-    setSteps((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)))
+    setSteps((prev) => {
+      if (prev.length <= 1) return prev
+      return prev
+        .filter((_, i) => i !== index)
+        .map((s, i) => ({ ...s, sequenceOrder: String(i + 1) }))
+    })
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+
+    const validComponents = components.filter((c) => c.articleId && c.quantity !== '')
+    const validSteps = steps.filter(
+      (s) => s.stepName && s.estimatedTimeHours !== '' && s.sequenceOrder !== '',
+    )
+
+    if (validComponents.some((c) => Number(c.quantity) <= 0)) {
+      setError(t('production.errors.zero_quantity'))
+      return
+    }
+    const articleIds = validComponents.map((c) => c.articleId)
+    if (new Set(articleIds).size !== articleIds.length) {
+      setError(t('production.errors.duplicate_component'))
+      return
+    }
+    if (validSteps.length === 0) {
+      setError(t('production.errors.steps_required'))
+      return
+    }
+    if (validSteps.some((s) => Number(s.estimatedTimeHours) <= 0)) {
+      setError(t('production.errors.zero_time'))
+      return
+    }
+    if (Number(outputQuantity) <= 0) {
+      setError(t('production.errors.invalid_output_quantity'))
+      return
+    }
+    if (Number(outputMinStock) < 0) {
+      setError(t('production.errors.invalid_output_min_stock'))
+      return
+    }
+    const orders = validSteps.map((s) => Number(s.sequenceOrder))
+    if (new Set(orders).size !== orders.length) {
+      setError(t('production.errors.duplicate_sequence_order'))
+      return
+    }
+
     setSubmitting(true)
     try {
       const payload = {
         title: title.trim(),
         description: description.trim(),
-        components: components
-          .filter((c) => c.articleId && c.quantity !== '')
-          .map((c) => ({
-            articleId: c.articleId,
-            quantity: Number(c.quantity),
-          })),
-        steps: steps
-          .filter((s) => s.stepName && s.estimatedTimeHours !== '' && s.sequenceOrder !== '')
-          .map((s) => ({
-            stepName: s.stepName,
-            estimatedTimeHours: Number(s.estimatedTimeHours),
-            sequenceOrder: Number(s.sequenceOrder),
-          })),
+        outputQuantity: Number(outputQuantity),
+        outputUnitOfMeasure,
+        outputMinStock: Number(outputMinStock),
+        components: validComponents.map((c) => ({
+          articleId: c.articleId,
+          quantity: Number(c.quantity),
+        })),
+        steps: validSteps.map((s) => ({
+          stepName: s.stepName,
+          estimatedTimeHours: Number(s.estimatedTimeHours),
+          sequenceOrder: Number(s.sequenceOrder),
+        })),
       }
       if (isEdit) {
         await productsApi.update(id, payload)
@@ -213,6 +263,58 @@ export default function ProductFormPage() {
               />
             </div>
           </div>
+        </section>
+
+        <section className="bg-surface border border-outline-variant rounded-lg p-gutter">
+          <h3 className="font-title-md text-title-md text-on-surface mb-4">{t('production.sectionOutput')}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="output-quantity" className="block font-label-md text-label-md text-on-surface-variant mb-1">
+                {t('production.outputQuantity')}
+              </label>
+              <input
+                id="output-quantity"
+                type="number"
+                min="0"
+                step="any"
+                value={outputQuantity}
+                onChange={(e) => setOutputQuantity(e.target.value)}
+                className="w-full bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <div>
+              <label htmlFor="output-unit" className="block font-label-md text-label-md text-on-surface-variant mb-1">
+                {t('production.outputUnit')}
+              </label>
+              <select
+                id="output-unit"
+                value={outputUnitOfMeasure}
+                onChange={(e) => setOutputUnitOfMeasure(e.target.value)}
+                className="w-full bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                {ARTICLE_UNITS.map((unit) => (
+                  <option key={unit} value={unit}>
+                    {getUnitLabel(unit, t)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="output-min-stock" className="block font-label-md text-label-md text-on-surface-variant mb-1">
+                {t('production.outputMinStock')}
+              </label>
+              <input
+                id="output-min-stock"
+                type="number"
+                min="0"
+                step="any"
+                value={outputMinStock}
+                onChange={(e) => setOutputMinStock(e.target.value)}
+                className="w-full bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+          </div>
+          <p className="mt-3 text-body-sm text-on-surface-variant">{t('production.outputHelp')}</p>
         </section>
 
         <section className="bg-surface border border-outline-variant rounded-lg p-gutter">

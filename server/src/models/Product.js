@@ -21,6 +21,10 @@ const productSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
     description: { type: String, trim: true, default: '' },
+    finishedArticleId: { type: mongoose.Schema.Types.ObjectId, ref: 'Article', default: null },
+    outputQuantity: { type: Number, required: true, min: 0 },
+    outputUnitOfMeasure: { type: String, required: true, enum: ['MT', 'KG', 'LM', 'SQM', 'PCS'], default: 'PCS' },
+    outputMinStock: { type: Number, required: true, min: 0, default: 0 },
     components: { type: [componentSchema], default: [] },
     steps: { type: [stepSchema], default: [] },
   },
@@ -34,6 +38,10 @@ export function toPublicProduct(doc) {
     id: product._id?.toString() ?? product.id,
     title: product.title,
     description: product.description ?? '',
+    finishedArticleId: product.finishedArticleId?.toString?.() ?? product.finishedArticleId ?? null,
+    outputQuantity: product.outputQuantity ?? 1,
+    outputUnitOfMeasure: product.outputUnitOfMeasure ?? 'PCS',
+    outputMinStock: product.outputMinStock ?? 0,
     components: (product.components ?? []).map((c) => ({
       id: c._id?.toString(),
       articleId: c.articleId?.toString?.() ?? c.articleId,

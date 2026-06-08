@@ -1,10 +1,28 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { useTranslation } from '../i18n'
-import { alerts, dashboardKpis, products } from '../data/mockProducts'
+import { articlesApi } from '../services/api'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
+  const [articles, setArticles] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    articlesApi
+      .list()
+      .then((data) => setArticles(data.articles ?? []))
+      .catch(() => setArticles([]))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const totalValue = articles.reduce((acc, a) => acc + a.quantityOnHand * a.averageUnitCost, 0)
+  const lowStockCount = articles.filter((a) => a.minStock > 0 && a.quantityOnHand < a.minStock).length
+  const lowestStock = [...articles]
+    .filter((a) => a.minStock > 0 && a.quantityOnHand < a.minStock)
+    .sort((a, b) => a.quantityOnHand - a.minStock - (b.quantityOnHand - b.minStock))
+    .slice(0, 5)
 
   const chartBars = [
     { labelKey: 'dashboard.steel', height: '85%', fill: '75%' },
@@ -36,7 +54,9 @@ export default function DashboardPage() {
                 <Icon name="payments" className="text-[18px]" />
                 <span className="font-label-md text-label-md">{t('dashboard.totalStockValue')}</span>
               </div>
-              <div className="font-headline-md text-headline-md text-primary">{dashboardKpis.stockValue}</div>
+              <div className="font-headline-md text-headline-md text-primary">
+                {loading ? '—' : `$${totalValue.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
+              </div>
             </div>
 
             <div className="bg-error-container/20 border border-error p-gutter rounded-lg">
@@ -45,16 +65,18 @@ export default function DashboardPage() {
                 <span className="font-label-md text-label-md">{t('dashboard.lowStockAlerts')}</span>
               </div>
               <div className="font-headline-md text-headline-md text-error">
-                {dashboardKpis.lowStockAlerts} {t('common.items')}
+                {loading ? '—' : lowStockCount} {t('common.items')}
               </div>
             </div>
 
             <div className="bg-surface-container-lowest border border-outline-variant p-gutter rounded-lg">
               <div className="flex items-center gap-2 text-on-surface-variant mb-2">
-                <Icon name="trending_up" className="text-[18px]" />
-                <span className="font-label-md text-label-md">{t('dashboard.monthlyThroughput')}</span>
+                <Icon name="inventory_2" className="text-[18px]" />
+                <span className="font-label-md text-label-md">{t('inventory.totalItems')}</span>
               </div>
-              <div className="font-headline-md text-headline-md text-primary">{dashboardKpis.monthlyThroughput}</div>
+              <div className="font-headline-md text-headline-md text-primary">
+                {loading ? '—' : articles.length}
+              </div>
             </div>
           </div>
 
@@ -93,30 +115,9 @@ export default function DashboardPage() {
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col flex-1">
             <div className="p-gutter border-b border-outline-variant flex justify-between items-center">
               <h3 className="font-headline-sm text-headline-sm">{t('dashboard.recentAlerts')}</h3>
-              <span className="bg-error text-on-error text-label-sm px-2 py-0.5 rounded-full">{t('common.new')}</span>
             </div>
-            <div className="flex-1 overflow-y-auto">
-              {alerts.map((alert, i) => (
-                <div
-                  key={alert.id}
-                  className={`p-gutter hover:bg-surface-container-low transition-colors cursor-pointer group ${i < alerts.length - 1 ? 'border-b border-outline-variant' : ''}`}
-                >
-                  <div className="flex gap-3">
-                    <div
-                      className={`w-10 h-10 rounded flex items-center justify-center ${alert.type === 'critical' ? 'bg-error-container/30 text-error' : 'bg-secondary-container/30 text-on-secondary-container'}`}
-                    >
-                      <Icon name={alert.type === 'critical' ? 'priority_high' : 'event_repeat'} />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start">
-                        <span className="font-label-md text-label-md text-primary">{alert.title}</span>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">{alert.time}</span>
-                      </div>
-                      <p className="text-body-sm text-on-surface-variant mt-1">{alert.message}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div className="flex-1 flex items-center justify-center p-gutter">
+              <p className="text-body-sm text-on-surface-variant text-center">No alerts configured</p>
             </div>
             <Link
               to="/alerts"
@@ -134,21 +135,27 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="divide-y divide-outline-variant">
-              {products
-                .filter((p) => p.status !== 'optimal')
-                .map((product) => (
+              {loading ? (
+                <div className="p-gutter text-center text-body-sm text-on-surface-variant">Loading…</div>
+              ) : lowestStock.length === 0 ? (
+                <div className="p-gutter text-center text-body-sm text-on-surface-variant">No articles below minimum stock</div>
+              ) : (
+                lowestStock.map((article) => (
                   <Link
-                    key={product.id}
-                    to={`/inventory/${product.id}/edit`}
+                    key={article.id}
+                    to={`/inventory/${article.id}/edit`}
                     className="p-gutter flex justify-between items-center hover:bg-surface-container-low transition-colors block"
                   >
                     <div>
-                      <p className="font-label-md text-label-md text-on-surface">{product.name}</p>
-                      <p className="font-data-mono text-data-mono text-on-surface-variant">{product.sku}</p>
+                      <p className="font-label-md text-label-md text-on-surface">{article.name}</p>
+                      <p className="font-data-mono text-data-mono text-on-surface-variant">{article.sku}</p>
                     </div>
-                    <span className="font-body-md font-semibold text-error">{product.currentStock}</span>
+                    <span className={`font-body-md font-semibold ${article.quantityOnHand === 0 ? 'text-error' : 'text-on-surface'}`}>
+                      {article.quantityOnHand} {article.unitOfMeasure}
+                    </span>
                   </Link>
-                ))}
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -1,88 +1,83 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
-import StatusBadge from '../components/ui/StatusBadge'
 import { useTranslation } from '../i18n'
-import { inventoryStats, products } from '../data/mockProducts'
+import { articlesApi } from '../services/api'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50]
 
 const TYPE_FILTER_MAP = {
   all: null,
-  stainless: 'Stainless Steel',
-  aluminum: 'Aluminum',
-  titanium: 'Titanium',
-  carbon: 'Carbon Steel',
+  Raw: 'Raw',
+  Finished: 'Finished',
+  SemiFinished: 'SemiFinished',
+  Scrap: 'Scrap',
 }
 
-function matchesSearch(product, query) {
+function matchesSearch(article, query) {
   if (!query) return true
-  const haystack = [product.sku, product.name, product.subtitle, product.category, product.dimensions]
+  const haystack = [article.sku, article.name, article.type, article.unitOfMeasure]
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
   return haystack.includes(query)
 }
 
-function matchesType(product, typeFilter) {
-  const metal = TYPE_FILTER_MAP[typeFilter]
-  if (!metal) return true
-  return product.metalType === metal
-}
-
-function matchesGrade(product, gradeFilter) {
-  if (gradeFilter === 'any') return true
-  const grade = (product.grade || '').toLowerCase()
-  if (gradeFilter === '304L') return grade.includes('304l')
-  if (gradeFilter === '316') return grade.includes('316')
-  if (gradeFilter === '6061-T6') return grade.includes('6061-t6')
-  if (gradeFilter === 'grade5') return grade.includes('grade 5')
-  return true
+function matchesType(article, typeFilter) {
+  const type = TYPE_FILTER_MAP[typeFilter]
+  if (!type) return true
+  return article.type === type
 }
 
 export default function InventoryPage() {
   const { t } = useTranslation()
+  const [articles, setArticles] = useState([])
+  const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(new Set())
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
-  const [gradeFilter, setGradeFilter] = useState('any')
   const [pageSize, setPageSize] = useState(5)
   const [page, setPage] = useState(1)
+
+  useEffect(() => {
+    setLoading(true)
+    articlesApi
+      .list()
+      .then((data) => setArticles(data.articles ?? []))
+      .catch(() => setArticles([]))
+      .finally(() => setLoading(false))
+  }, [])
 
   const query = search.trim().toLowerCase()
   const activeFilterCount = useMemo(() => {
     let count = 0
     if (query) count += 1
     if (typeFilter !== 'all') count += 1
-    if (gradeFilter !== 'any') count += 1
     return count
-  }, [query, typeFilter, gradeFilter])
+  }, [query, typeFilter])
 
-  const filteredProducts = useMemo(
-    () =>
-      products.filter(
-        (p) => matchesSearch(p, query) && matchesType(p, typeFilter) && matchesGrade(p, gradeFilter),
-      ),
-    [query, typeFilter, gradeFilter],
+  const filteredArticles = useMemo(
+    () => articles.filter((a) => matchesSearch(a, query) && matchesType(a, typeFilter)),
+    [articles, query, typeFilter],
   )
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize))
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / pageSize))
 
   useEffect(() => {
     setPage(1)
-  }, [query, typeFilter, gradeFilter, pageSize])
+  }, [query, typeFilter, pageSize])
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages)
   }, [page, totalPages])
 
-  const paginatedProducts = useMemo(() => {
+  const paginatedArticles = useMemo(() => {
     const start = (page - 1) * pageSize
-    return filteredProducts.slice(start, start + pageSize)
-  }, [filteredProducts, page, pageSize])
+    return filteredArticles.slice(start, start + pageSize)
+  }, [filteredArticles, page, pageSize])
 
   const toggleAll = (checked) => {
-    setSelected(checked ? new Set(paginatedProducts.map((p) => p.id)) : new Set())
+    setSelected(checked ? new Set(paginatedArticles.map((a) => a.id)) : new Set())
   }
 
   const toggleRow = (id) => {
@@ -94,27 +89,21 @@ export default function InventoryPage() {
     })
   }
 
-  const allSelected = selected.size === paginatedProducts.length && paginatedProducts.length > 0
+  const allSelected = selected.size === paginatedArticles.length && paginatedArticles.length > 0
 
-  const paginationFrom = filteredProducts.length === 0 ? 0 : (page - 1) * pageSize + 1
-  const paginationTo = Math.min(page * pageSize, filteredProducts.length)
+  const paginationFrom = filteredArticles.length === 0 ? 0 : (page - 1) * pageSize + 1
+  const paginationTo = Math.min(page * pageSize, filteredArticles.length)
   const canGoPrev = page > 1
   const canGoNext = page < totalPages
 
+  const totalValue = articles.reduce((acc, a) => acc + a.quantityOnHand * a.averageUnitCost, 0)
+
   const typeOptions = [
     { value: 'all', labelKey: 'inventory.typeAllMetals' },
-    { value: 'stainless', labelKey: 'inventory.typeStainlessSteel' },
-    { value: 'aluminum', labelKey: 'inventory.typeAluminum' },
-    { value: 'titanium', labelKey: 'inventory.typeTitanium' },
-    { value: 'carbon', labelKey: 'inventory.typeCarbonSteel' },
-  ]
-
-  const gradeOptions = [
-    { value: 'any', labelKey: 'inventory.gradeAny' },
-    { value: '304L', label: '304L' },
-    { value: '316', label: '316' },
-    { value: '6061-T6', label: '6061-T6' },
-    { value: 'grade5', label: 'Grade 5' },
+    { value: 'Raw', label: 'Raw' },
+    { value: 'Finished', label: 'Finished' },
+    { value: 'SemiFinished', label: 'Semi-Finished' },
+    { value: 'Scrap', label: 'Scrap' },
   ]
 
   return (
@@ -154,20 +143,24 @@ export default function InventoryPage() {
         <div className="p-4 bg-surface border border-outline-variant rounded-lg flex flex-col justify-between h-24">
           <span className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">{t('inventory.totalItems')}</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-headline-md font-headline-md">{inventoryStats.totalItems.toLocaleString()}</span>
+            <span className="text-headline-md font-headline-md">{loading ? '—' : articles.length.toLocaleString()}</span>
           </div>
         </div>
         <div className="p-4 bg-surface border border-outline-variant rounded-lg flex flex-col justify-between h-24">
           <span className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">{t('inventory.lowStockAlerts')}</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-headline-md font-headline-md text-error">{inventoryStats.lowStockAlerts}</span>
+            <span className="text-headline-md font-headline-md text-error">
+              {loading ? '—' : articles.filter((a) => a.minStock > 0 && a.quantityOnHand < a.minStock).length}
+            </span>
             <span className="text-label-sm font-label-sm text-error/60">{t('inventory.requiresAttention')}</span>
           </div>
         </div>
         <div className="p-4 bg-surface border border-outline-variant rounded-lg flex flex-col justify-between h-24">
           <span className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">{t('inventory.inventoryValue')}</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-headline-md font-headline-md">{inventoryStats.inventoryValue}</span>
+            <span className="text-headline-md font-headline-md">
+              {loading ? '—' : `$${totalValue.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
+            </span>
           </div>
         </div>
       </div>
@@ -198,23 +191,6 @@ export default function InventoryPage() {
               className="bg-surface border border-outline text-body-sm font-body-sm rounded px-2 py-1 focus:ring-1 focus:ring-primary"
             >
               {typeOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {t(opt.labelKey)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="grade-filter" className="font-label-md text-label-md text-on-surface-variant">
-              {t('common.grade')}:
-            </label>
-            <select
-              id="grade-filter"
-              value={gradeFilter}
-              onChange={(e) => setGradeFilter(e.target.value)}
-              className="bg-surface border border-outline text-body-sm font-body-sm rounded px-2 py-1 focus:ring-1 focus:ring-primary"
-            >
-              {gradeOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.labelKey ? t(opt.labelKey) : opt.label}
                 </option>
@@ -251,7 +227,7 @@ export default function InventoryPage() {
 
       <div className="bg-surface border-x border-b border-outline-variant rounded-b-lg overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
               <tr className="bg-surface-container-low border-b border-outline-variant">
                 <th className="p-density-md w-10">
@@ -264,52 +240,55 @@ export default function InventoryPage() {
                 </th>
                 <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colSku')}</th>
                 <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colProductName')}</th>
-                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colCategory')}</th>
-                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colDimensions')}</th>
+                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('common.type')}</th>
+                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">Unit</th>
                 <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colCurrentStock')}</th>
-                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colStockLimit')}</th>
-                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">{t('inventory.colStatus')}</th>
+                <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">Avg Cost</th>
                 <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase text-right">{t('inventory.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {paginatedProducts.length === 0 ? (
+              {loading ? (
                 <tr>
-                  <td colSpan={9} className="p-gutter text-center font-body-md text-body-md text-on-surface-variant">
+                  <td colSpan={8} className="p-gutter text-center font-body-md text-body-md text-on-surface-variant">
+                    Loading…
+                  </td>
+                </tr>
+              ) : paginatedArticles.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="p-gutter text-center font-body-md text-body-md text-on-surface-variant">
                     {t('inventory.noResults')}
                   </td>
                 </tr>
               ) : (
-                paginatedProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-secondary-container/10 transition-colors group">
+                paginatedArticles.map((article) => (
+                  <tr key={article.id} className="hover:bg-secondary-container/10 transition-colors group">
                     <td className="p-density-md">
                       <input
                         type="checkbox"
-                        checked={selected.has(product.id)}
-                        onChange={() => toggleRow(product.id)}
+                        checked={selected.has(article.id)}
+                        onChange={() => toggleRow(article.id)}
                         className="rounded border-outline text-primary w-4 h-4 cursor-pointer"
                       />
                     </td>
-                    <td className="p-density-md font-data-mono text-data-mono text-on-surface tabular-nums">{product.sku}</td>
+                    <td className="p-density-md font-data-mono text-data-mono text-on-surface tabular-nums">{article.sku}</td>
                     <td className="p-density-md">
-                      <div className="font-body-md text-on-surface font-semibold">{product.name}</div>
-                      <div className="text-label-sm text-on-surface-variant">{product.subtitle}</div>
+                      <div className="font-body-md text-on-surface font-semibold">{article.name}</div>
                     </td>
-                    <td className="p-density-md text-body-sm">{product.category}</td>
-                    <td className="p-density-md text-body-sm font-data-mono text-on-surface-variant tabular-nums">{product.dimensions}</td>
+                    <td className="p-density-md text-body-sm">{article.type}</td>
+                    <td className="p-density-md text-body-sm font-data-mono text-on-surface-variant tabular-nums">{article.unitOfMeasure}</td>
                     <td
-                      className={`p-density-md font-body-md font-semibold tabular-nums ${product.status === 'low-stock' ? 'text-error' : 'text-on-surface'}`}
+                      className={`p-density-md font-body-md font-semibold tabular-nums ${article.minStock > 0 && article.quantityOnHand < article.minStock ? 'text-error' : 'text-on-surface'}`}
                     >
-                      {product.currentStock}
+                      {article.quantityOnHand.toLocaleString()}
                     </td>
-                    <td className="p-density-md text-body-sm text-on-surface-variant tabular-nums">{product.stockLimit}</td>
-                    <td className="p-density-md">
-                      <StatusBadge status={product.status} />
+                    <td className="p-density-md text-body-sm text-on-surface-variant tabular-nums">
+                      ${article.averageUnitCost.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="p-density-md text-right whitespace-nowrap">
                       <div className="flex justify-end gap-2">
                         <Link
-                          to={`/inventory/${product.id}/edit`}
+                          to={`/inventory/${article.id}/edit`}
                           className="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded transition-all inline-flex"
                         >
                           <Icon name="edit" className="text-[18px]" />
@@ -321,7 +300,7 @@ export default function InventoryPage() {
                           <Icon name="delete" className="text-[18px]" />
                         </button>
                         <Link
-                          to={`/inventory/${product.id}/edit`}
+                          to={`/inventory/${article.id}/edit`}
                           className="p-1.5 text-primary hover:underline font-label-md text-label-md"
                         >
                           {t('common.details')}
@@ -339,7 +318,7 @@ export default function InventoryPage() {
             {t('inventory.pagination', {
               from: paginationFrom,
               to: paginationTo,
-              total: filteredProducts.length.toLocaleString(),
+              total: filteredArticles.length.toLocaleString(),
             })}
           </span>
           <div className="flex flex-wrap items-center gap-4">

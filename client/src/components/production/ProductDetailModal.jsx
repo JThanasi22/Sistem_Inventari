@@ -30,20 +30,25 @@ function getErrorMessage(code, t) {
   return translated === key ? t('auth.errors.request_failed') : translated
 }
 
-export default function ProductDetailModal({ productId, open, onClose, onDeleted }) {
+export default function ProductDetailModal({ productId, open, onClose, onDeleted, onProduced }) {
   const { t, language } = useTranslation()
   const [product, setProduct] = useState(null)
   const [articlesById, setArticlesById] = useState({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(false)
+  const [producing, setProducing] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [produceShortages, setProduceShortages] = useState(null)
+  const [produceSuccess, setProduceSuccess] = useState(false)
 
   const loadData = useCallback(async () => {
     if (!productId) return
     setLoading(true)
     setError('')
     setActionError('')
+    setProduceShortages(null)
+    setProduceSuccess(false)
     try {
       const [productRes, articlesRes] = await Promise.all([productsApi.get(productId), articlesApi.list()])
       const byId = {}
@@ -67,6 +72,8 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
       setProduct(null)
       setError('')
       setActionError('')
+      setProduceShortages(null)
+      setProduceSuccess(false)
     }
   }, [open, productId, loadData])
 
@@ -102,6 +109,27 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
     }
   }
 
+  const handleProduce = async () => {
+    setActionError('')
+    setProduceShortages(null)
+    setProduceSuccess(false)
+    setProducing(true)
+    try {
+      const result = await productsApi.produce(productId)
+      setProduceSuccess(true)
+      onProduced?.(result.article)
+      loadData()
+    } catch (err) {
+      if (err.shortages?.length) {
+        setProduceShortages(err.shortages)
+      } else {
+        setActionError(getErrorMessage(err.code, t))
+      }
+    } finally {
+      setProducing(false)
+    }
+  }
+
   if (!open) return null
 
   return (
@@ -125,9 +153,18 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
               <h3 className="font-headline-md text-headline-md text-on-surface">{t('production.productDetail')}</h3>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 flex-wrap justify-end">
             {product && (
               <>
+                <button
+                  type="button"
+                  onClick={handleProduce}
+                  disabled={producing || deleting}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-primary text-on-primary font-label-md text-label-md rounded hover:bg-primary-container transition-all disabled:opacity-50"
+                >
+                  <Icon name="precision_manufacturing" />
+                  {producing ? t('production.producing') : t('production.produce')}
+                </button>
                 <Link
                   to={`/production/${productId}/edit`}
                   onClick={onClose}
@@ -139,7 +176,7 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                 <button
                   type="button"
                   onClick={handleDelete}
-                  disabled={deleting}
+                  disabled={deleting || producing}
                   className="flex items-center gap-2 px-3 py-1.5 border border-error/30 text-error font-label-md text-label-md rounded hover:bg-error-container/20 transition-all disabled:opacity-50"
                 >
                   <Icon name="delete" />
@@ -170,6 +207,51 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
               {actionError && (
                 <div className="mb-4 p-4 bg-error-container/30 border border-error/20 rounded-lg text-error font-body-md text-body-md">
                   {actionError}
+                </div>
+              )}
+
+              {produceSuccess && (
+                <div className="mb-4 p-4 bg-primary-container/30 border border-primary/20 rounded-lg text-primary font-body-md text-body-md flex items-center gap-2">
+                  <Icon name="check_circle" className="text-[20px]" />
+                  {t('production.produceSuccess')}
+                </div>
+              )}
+
+              {produceShortages && produceShortages.length > 0 && (
+                <div className="mb-4 p-4 bg-error-container/30 border border-error/20 rounded-lg">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Icon name="warning" className="text-error text-[20px]" />
+                    <p className="font-label-md text-label-md text-error">{t('production.stockShortages')}</p>
+                  </div>
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-error/20">
+                        <th className="pb-2 font-label-sm text-label-sm text-error/80 uppercase">{t('production.componentArticle')}</th>
+                        <th className="pb-2 font-label-sm text-label-sm text-error/80 uppercase text-right">{t('production.required')}</th>
+                        <th className="pb-2 font-label-sm text-label-sm text-error/80 uppercase text-right">{t('production.available')}</th>
+                        <th className="pb-2 font-label-sm text-label-sm text-error/80 uppercase text-right">{t('production.deficit')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {produceShortages.map((s) => (
+                        <tr key={s.articleId} className="border-b border-error/10 last:border-0">
+                          <td className="py-2 font-body-sm text-error">
+                            <div className="font-semibold">{s.name}</div>
+                            <div className="font-data-mono text-[11px] opacity-70">{s.sku}</div>
+                          </td>
+                          <td className="py-2 font-body-sm text-error tabular-nums text-right">
+                            {s.required} {s.unitOfMeasure}
+                          </td>
+                          <td className="py-2 font-body-sm text-error tabular-nums text-right">
+                            {s.available} {s.unitOfMeasure}
+                          </td>
+                          <td className="py-2 font-body-sm text-error tabular-nums text-right font-semibold">
+                            {Number((s.required - s.available).toFixed(4))} {s.unitOfMeasure}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
 
@@ -204,6 +286,27 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                 </div>
               </div>
 
+              <div className="mb-6 p-4 bg-surface-container-low border border-outline-variant rounded-lg">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
+                      {t('production.outputQuantity')}
+                    </p>
+                    <p className="text-title-md font-title-md text-on-surface mt-1">
+                      {formatQuantityWithUnit(product.outputQuantity ?? 1, product.outputUnitOfMeasure ?? 'PCS', t)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
+                      {t('production.outputMinStock')}
+                    </p>
+                    <p className="text-title-md font-title-md text-on-surface mt-1">
+                      {formatQuantityWithUnit(product.outputMinStock ?? 0, product.outputUnitOfMeasure ?? 'PCS', t)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
                 <section className="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden">
                   <h4 className="font-title-md text-title-md text-on-surface p-density-md border-b border-outline-variant">
@@ -220,6 +323,9 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                             {t('production.componentQuantity')}
                           </th>
                           <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">
+                            {t('production.stockOnHand')}
+                          </th>
+                          <th className="p-density-md font-label-md text-label-md text-on-surface-variant uppercase">
                             {t('production.lineCost')}
                           </th>
                         </tr>
@@ -227,7 +333,7 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                       <tbody className="divide-y divide-outline-variant">
                         {product.components.length === 0 ? (
                           <tr>
-                            <td colSpan={3} className="p-density-md text-on-surface-variant">
+                            <td colSpan={4} className="p-density-md text-on-surface-variant">
                               {t('production.noComponents')}
                             </td>
                           </tr>
@@ -235,8 +341,9 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                           product.components.map((component) => {
                             const article = articlesById[component.articleId]
                             const lineCost = article ? component.quantity * article.averageUnitCost : null
+                            const insufficient = article && article.quantityOnHand < component.quantity
                             return (
-                              <tr key={component.id}>
+                              <tr key={component.id} className={insufficient ? 'bg-error-container/10' : ''}>
                                 <td className="p-density-md">
                                   <div className="font-body-md text-on-surface">{article?.name ?? component.articleId}</div>
                                   {article?.sku && (
@@ -245,6 +352,14 @@ export default function ProductDetailModal({ productId, open, onClose, onDeleted
                                 </td>
                                 <td className="p-density-md tabular-nums">
                                   {formatQuantityWithUnit(component.quantity, article?.unitOfMeasure, t)}
+                                </td>
+                                <td className={`p-density-md tabular-nums ${insufficient ? 'text-error font-semibold' : ''}`}>
+                                  {article
+                                    ? formatQuantityWithUnit(article.quantityOnHand, article.unitOfMeasure, t)
+                                    : '—'}
+                                  {insufficient && (
+                                    <Icon name="warning" className="text-error text-[14px] ml-1 inline" />
+                                  )}
                                 </td>
                                 <td className="p-density-md tabular-nums">{formatNumber(lineCost, language)}</td>
                               </tr>

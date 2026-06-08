@@ -61,6 +61,9 @@ function buildQuery(params) {
 
 export const articlesApi = {
   list: (params = {}) => request(`/articles${buildQuery(params)}`),
+  get: (id) => request(`/articles/${id}`),
+  create: (payload) => request('/articles', { method: 'POST', body: JSON.stringify(payload) }),
+  update: (id, payload) => request(`/articles/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
 }
 
 export const systemApi = {
@@ -73,4 +76,5 @@ export const productsApi = {
   create: (payload) => request('/products', { method: 'POST', body: JSON.stringify(payload) }),
   update: (id, payload) => request(`/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   remove: (id) => request(`/products/${id}`, { method: 'DELETE' }),
+  produce: (id) => request(`/products/${id}/produce`, { method: 'POST' }),
 }
